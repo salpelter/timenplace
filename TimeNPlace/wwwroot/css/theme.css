@@ -211,6 +211,10 @@ body {
     object-fit: cover;
 }
 
+.timenplace-photo-card-image:hover {
+    cursor: zoom-in;
+}
+
 .timenplace-photo-card-content {
     padding: 12px 14px 14px;
 }
@@ -225,13 +229,29 @@ body {
     white-space: nowrap;
 }
 
-.timenplace-photo-card-author {
+.timenplace-photo-card-subtext {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+
     margin: 5px 0 0;
-    overflow: hidden;
     color: #62736e;
     font-size: 0.875rem;
+}
+
+.timenplace-photo-card-subtext span {
+    overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+}
+
+.timenplace-photo-card-subtext span:first-child {
+    flex: 1;
+}
+
+.timenplace-photo-card-subtext span:last-child {
+    flex-shrink: 0;
 }
 
 .timenplace-map-container {
@@ -357,6 +377,32 @@ body {
     margin: -8px 0 20px;
     color: #62736e;
     font-size: 0.8125rem;
+}
+
+.lightbox-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+
+    background: rgba(0, 0, 0, 0.85);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 40px;
+}
+
+.lightbox-image {
+    max-width: 95vw;
+    max-height: 90vh;
+
+    width: auto;
+    height: auto;
+
+    object-fit: contain;
+
+    box-shadow: 0 5px 30px rgba(0, 0, 0, 0.5);
 }
 
 @media (max-width: 800px) {
