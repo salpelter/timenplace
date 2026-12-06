@@ -1,4 +1,5 @@
 ﻿@page "/"
+@using System.Globalization
 @using System.Text.Json
 @using TimeNPlace.Models.Geosearch.DTOs
 @using TimeNPlace.Services
@@ -10,7 +11,7 @@
     <TimeNPlaceHeader />
 
     <main class="timenplace-map-shell">
-        @if (_sidebarOpen)
+        @if (_isSidebarOpen)
         {
             <aside class="timenplace-photo-sidebar" aria-label="Nearby photos panel">
                 <div class="timenplace-photo-sidebar-header">
@@ -61,18 +62,24 @@
                                         <img class="timenplace-photo-card-image"
                                              src="@photo.ImageUrl"
                                              alt="@photo.FileName"
-                                             loading="lazy" />
+                                             loading="lazy"
+                                             @onclick="() => OpenPhoto(photo.ImageUrl)"/>
                                     </div>
                                     <div class="timenplace-photo-card-content">
                                         <h2 class="timenplace-photo-card-title">@photo.FileName</h2>
-                                        <p class="timenplace-photo-card-author">
-                                            @(string.IsNullOrWhiteSpace(photo.Author) ? "Unknown author" : photo.Author)
-                                        </p>
-                                        @* TODO: highlight actual location on hover *@
-                                        @* <p> *@
-                                        @*     @photo.Coordinates.First().Latitude, @photo.Coordinates.First().Longitude *@
-                                        @* </p> *@
-                                        @* TODO: add publication date *@
+                                        
+                                        <div class="timenplace-photo-card-subtext">
+                                            <span>
+                                                @(string.IsNullOrWhiteSpace(photo.Author) ? "Unknown author" : photo.Author)
+                                            </span>
+                                            <span title="@photo.Timestamp.ToString("dddd, MMMM d, yyyy 'at' h:mm:ss tt 'UTC'", CultureInfo.InvariantCulture)">
+                                                @photo.Timestamp.ToString("G", CultureInfo.CurrentCulture) @* TODO: show local time *@
+                                            </span>
+                                            @* TODO: highlight actual location on hover *@
+                                            @* <p> *@
+                                            @*     @photo.Coordinates.First().Latitude, @photo.Coordinates.First().Longitude *@
+                                            @* </p> *@
+                                        </div>
                                     </div>
                                 </article>
                             }
@@ -80,6 +87,10 @@
                     }
                 </div>
             </aside>
+            
+            <PhotoLightbox IsOpen="@_isLightboxOpen"
+                           ImageUrl="@_selectedImageUrl"
+                           OnClose="@ClosePhoto"/>
         }
         else
         {
@@ -91,14 +102,16 @@
 </div>
 
 @code {
-    private bool _sidebarOpen;
+    private bool _isSidebarOpen;
     private bool _isLoading;
+    private bool _isLightboxOpen;
+    private string _selectedImageUrl;
     private string? _errorMessageText;
     private List<GeosearchDto> _photos = [];
 
     private void CloseSidebar()
     {
-        _sidebarOpen = false;
+        _isSidebarOpen = false;
         _isLoading = false;
         _errorMessageText = null;
         _photos.Clear();
@@ -106,7 +119,7 @@
 
     private async Task HandleMapClick(MapContainer.MapClickDetails details)
     {
-        _sidebarOpen = true;
+        _isSidebarOpen = true;
         _isLoading = true;
         _errorMessageText = null;
         _photos.Clear();
@@ -130,5 +143,16 @@
         {
             _isLoading = false;
         }
+    }
+
+    private void OpenPhoto(String photoUrl)
+    {
+        _isLightboxOpen = true;
+        _selectedImageUrl = photoUrl;
+    }
+
+    private void ClosePhoto()
+    {
+        _isLightboxOpen = false;
     }
 }

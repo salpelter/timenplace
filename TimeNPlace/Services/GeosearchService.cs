@@ -67,7 +67,8 @@ public class GeosearchService(HttpClient http)
                         Latitude = coordinates.Latitude,
                         Longitude = coordinates.Longitude
                     }
-                ]
+                ],
+                Timestamp = imageinfo.Timestamp
             };
             
             dtos.Add(dto);
