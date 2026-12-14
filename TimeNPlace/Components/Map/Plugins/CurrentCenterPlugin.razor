@@ -12,10 +12,11 @@
         await Js.InvokeVoidAsync(
             "eval", """
                     window.getCurrentCenter = function (map) {
-                        const { lat, lng } = map.getCenter();
+                        const { centerLat, centerLng } = map.getCenter();
+
                         return {
-                            latitude: lat,
-                            longitude: lng
+                            latitude: centerLat,
+                            longitude: centerLng
                         };
                     };
                     """
@@ -25,7 +26,8 @@
     public async Task<MapContainer.MapCoordinates> GetCurrentCenterAsync()
     {
         // TODO: handle map not ready case
-
-        return await Js.InvokeAsync<MapContainer.MapCoordinates>("getCurrentCenter", Map);
+        return await Js.InvokeAsync<MapContainer.MapCoordinates>(
+            "getCurrentCenter",
+            Map);
     }
 }

@@ -1,0 +1,39 @@
+﻿@inject IJSRuntime Js
+
+@code {
+    [Parameter] public IJSObjectReference? Map { get; set; }
+    [Parameter] public IJSObjectReference? L { get; set; }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender || Map is null || L is null)
+            return;
+
+        await Js.InvokeVoidAsync(
+            "eval", """
+                    window.panAndAddMarker = function (map, L, searchLat, searchLng) {
+                        map.panTo([searchLat, searchLng]);
+                        
+                        let marker = null;
+                        
+                        if (marker) {
+                            marker.setLatLng([searchLat, searchLng]);
+                        } else {
+                            marker = L.marker([searchLat, searchLng]).addTo(map);
+                        }
+                    };
+                    """
+        );
+    }
+
+    public async Task PanAndAddMarker(double lat, double lng)
+    {
+        // TODO: handle map not ready case here too?
+        await Js.InvokeAsync<MapContainer.MapCoordinates>(
+            "panAndAddMarker",
+            Map,
+            L,
+            lat,
+            lng);
+    }
+}

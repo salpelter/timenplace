@@ -23,6 +23,11 @@
                 L="@context.LeafletCore"
                 @ref="_currentCenterPlugin">
             </CurrentCenterPlugin>
+            <SearchHelperPlugin
+                Map="@context.map"
+                L="@context.LeafletCore"
+                @ref="_searchHelperPlugin">
+            </SearchHelperPlugin>
         </MapPlugins>
     </Map>
 </section>
@@ -30,6 +35,7 @@
 @code {
     [Parameter] public EventCallback<MapCoordinates> OnMapClick { get; set; }
     private CurrentCenterPlugin _currentCenterPlugin;
+    private SearchHelperPlugin _searchHelperPlugin;
     private Map? _map;
     
     private LoadParameters _loadParameters = new()
@@ -57,8 +63,12 @@
     public async Task<MapCoordinates> GetCurrentCenterAsync()
     {
         // TODO: handle if plugin null
-        
         return await _currentCenterPlugin.GetCurrentCenterAsync();
+    }
+
+    public async Task PanAndAddMarker(double latitude, double longitude)
+    {
+        await _searchHelperPlugin.PanAndAddMarker(latitude, longitude);
     }
     
     private async Task OnAfterMapLoaded(MapEventArgs args)

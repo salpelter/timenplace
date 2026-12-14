@@ -162,6 +162,7 @@
             var currentCenter = await _mapContainer.GetCurrentCenterAsync();
             var locations = await Geocoding.GetForwardGeocodingResultsAsync(query, currentCenter);
             var location = locations.FirstOrDefault();
+            await _mapContainer.PanAndAddMarker(location.Latitude, location.Longitude);
             
             await HandleMapClick(new MapContainer.MapCoordinates
             {
