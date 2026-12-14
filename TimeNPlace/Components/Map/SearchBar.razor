@@ -1,15 +1,24 @@
 <form class="@GetSearchCssClass()" @onsubmit="SubmitAsync" @onsubmit:preventDefault="true">
     <BbInputGroup Class="timenplace-search-group">
-        <BbInputGroupAddon Align="InputGroupAlign.InlineStart">
-            <LucideIcon Name="search" Size="16" />
-        </BbInputGroupAddon>
         <BbInputGroupInput @bind-Value="_query"
                            Type="InputType.Search"
                            Placeholder="Search for a city, landmark, or address"
                            AriaLabel="Search for a city, landmark, or address" />
         <BbInputGroupAddon Align="InputGroupAlign.InlineEnd">
-            <BbInputGroupButton Type="ButtonType.Submit">
-                Search
+            <BbInputGroupButton Type="ButtonType.Submit"
+                                Variant="ButtonVariant.Ghost"
+                                Size="ButtonSize.IconSmall"
+                                Disabled="@_isSearching"
+                                AriaLabel="Search"
+                                Class="timenplace-search-button">
+                @if (_isSearching)
+                {
+                    <BbSpinner Size="SpinnerSize.Small" AriaLabel="Searching" />
+                }
+                else
+                {
+                    <LucideIcon Name="search" Size="16" />
+                }
             </BbInputGroupButton>
         </BbInputGroupAddon>
     </BbInputGroup>
@@ -17,6 +26,7 @@
 
 @code {
     private string _query;
+    private bool _isSearching;
     [Parameter] public bool IsExpanded { get; set; }
     [Parameter] public EventCallback<string> OnSearch { get; set; }
 
@@ -27,12 +37,23 @@
             : "timenplace-search";
     }
 
-    private Task SubmitAsync()
+    private async Task SubmitAsync()
     {
         var query = _query.Trim();
-        
-        return string.IsNullOrWhiteSpace(query)
-            ? Task.CompletedTask
-            : OnSearch.InvokeAsync(query);
+
+        if (_isSearching || string.IsNullOrWhiteSpace(query))
+        {
+            return;
+        }
+
+        _isSearching = true;
+        try
+        {
+            await OnSearch.InvokeAsync(query);
+        }
+        finally
+        {
+            _isSearching = false;
+        }
     }
 }

@@ -95,6 +95,10 @@ body {
     background-color: #ffffff !important;
 }
 
+.timenplace-search-group input::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+}
+
 .timenplace-map-shell {
     position: relative;
     flex: 1 1 auto;
@@ -277,7 +281,12 @@ body {
 
 .timenplace-search-group {
     width: 100%;
+    height: auto;
     box-shadow: 0 4px 20px rgb(31 51 41 / 12%);
+}
+
+.timenplace-search-button {
+    padding-block: 0.5em;
 }
 
 .timenplace-reconnect-modal {
