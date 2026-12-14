@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
+using TimeNPlace.Exceptions;
 using TimeNPlace.Models.Geosearch.DTOs;
 using TimeNPlace.Models.Geosearch.Response;
 
@@ -11,17 +12,23 @@ public class GeosearchService(HttpClient http)
     {
         // TODO: consider using Wikimedia Dumps if possible
         // TODO: avoid using Action API if applicable
-        var query = "?action=query&generator=geosearch"
+        var url = "?action=query&generator=geosearch"
                     + "&ggsprimary=all&ggsnamespace=6&ggsradius=200" // TODO: provide an option to adjust radius
                     + $"&ggscoord={lat}|{lng}&ggslimit=10" // TODO: add pagination
                     + "&prop=coordinates%7Cimageinfo"
                     + "&iiprop=url%7Cmime%7Cextmetadata%7Ctimestamp%7Cuser"
                     + "&format=json&origin=*";
         
-        var json = await http.GetAsync(query);
+        var json = await http.GetAsync(url);
         
         var response = await json.Content.ReadAsStringAsync();
         var geosearchResponse = JsonSerializer.Deserialize<GeosearchResponse>(response);
+
+        if (geosearchResponse?.Error is { } apiError)
+        {
+            throw new WikimediaApiException(apiError.Code, apiError.Info);
+        }
+        
         var dtos = new List<GeosearchDto>();
 
         foreach (var result in geosearchResponse.Query.Pages.Values)

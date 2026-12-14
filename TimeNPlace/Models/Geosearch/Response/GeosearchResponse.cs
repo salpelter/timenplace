@@ -9,4 +9,7 @@ public class GeosearchResponse
     
     [JsonPropertyName("query")]
     public Query Query { get; set; }
+    
+    [JsonPropertyName("error")]
+    public MediaWikiApiError? Error { get; set; }
 }

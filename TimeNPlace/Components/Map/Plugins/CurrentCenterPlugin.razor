@@ -1,0 +1,31 @@
+﻿@inject IJSRuntime Js
+
+@code {
+    [Parameter] public IJSObjectReference? Map { get; set; }
+    [Parameter] public IJSObjectReference? L { get; set; }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender || Map is null || L is null)
+            return;
+
+        await Js.InvokeVoidAsync(
+            "eval", """
+                    window.getCurrentCenter = function (map) {
+                        const { lat, lng } = map.getCenter();
+                        return {
+                            latitude: lat,
+                            longitude: lng
+                        };
+                    };
+                    """
+        );
+    }
+
+    public async Task<MapContainer.MapCoordinates> GetCurrentCenterAsync()
+    {
+        // TODO: handle map not ready case
+
+        return await Js.InvokeAsync<MapContainer.MapCoordinates>("getCurrentCenter", Map);
+    }
+}

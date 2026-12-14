@@ -1,15 +1,16 @@
-<Project Sdk="Microsoft.NET.Sdk.Web">
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
 
     <PropertyGroup>
         <TargetFramework>net10.0</TargetFramework>
         <Nullable>enable</Nullable>
         <ImplicitUsings>enable</ImplicitUsings>
         <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
-    </PropertyGroup>
+        <UserSecretsId>3f4f42ac-bf76-41a5-b5df-507b29f1372d</UserSecretsId>
+  </PropertyGroup>
 
     <ItemGroup>
       <PackageReference Include="BlazorBlueprint.Components" Version="4.2.0" />
-      <PackageReference Include="LeafletForBlazor" Version="4.0.8.8822" />
+      <PackageReference Include="LeafletForBlazor" Version="4.2.0.6" />
     </ItemGroup>
 
 </Project>

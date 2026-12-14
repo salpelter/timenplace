@@ -1,25 +1,38 @@
-@* TODO: implement *@
-<section class="@GetSearchCssClass()" aria-label="Place search">
+<form class="@GetSearchCssClass()" @onsubmit="SubmitAsync" @onsubmit:preventDefault="true">
     <BbInputGroup Class="timenplace-search-group">
         <BbInputGroupAddon Align="InputGroupAlign.InlineStart">
             <LucideIcon Name="search" Size="16" />
         </BbInputGroupAddon>
-        <BbInputGroupInput Type="InputType.Search"
+        <BbInputGroupInput @bind-Value="_query"
+                           Type="InputType.Search"
                            Placeholder="Search for a city, landmark, or address"
                            AriaLabel="Search for a city, landmark, or address" />
         <BbInputGroupAddon Align="InputGroupAlign.InlineEnd">
-            <BbInputGroupText>/</BbInputGroupText>
+            <BbInputGroupButton Type="ButtonType.Submit">
+                Search
+            </BbInputGroupButton>
         </BbInputGroupAddon>
     </BbInputGroup>
-</section>
+</form>
 
 @code {
+    private string _query;
     [Parameter] public bool IsExpanded { get; set; }
+    [Parameter] public EventCallback<string> OnSearch { get; set; }
 
     private string GetSearchCssClass()
     {
         return IsExpanded
             ? "timenplace-search timenplace-search-expanded"
             : "timenplace-search";
+    }
+
+    private Task SubmitAsync()
+    {
+        var query = _query.Trim();
+        
+        return string.IsNullOrWhiteSpace(query)
+            ? Task.CompletedTask
+            : OnSearch.InvokeAsync(query);
     }
 }

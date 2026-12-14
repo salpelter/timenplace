@@ -5,7 +5,7 @@
 @code {
     [Parameter] public IJSObjectReference? Map { get; set; }
     [Parameter] public IJSObjectReference? L { get; set; }
-    [Parameter] public EventCallback<MapContainer.MapClickDetails> OnMapClick { get; set; }
+    [Parameter] public EventCallback<MapContainer.MapCoordinates> OnMapClick { get; set; }
 
     private DotNetObjectReference<MapClickPlugin>? dotNetReference;
 
@@ -55,7 +55,7 @@
     [JSInvokable]
     public async Task HandleMapClick(double lat, double lng)
     {
-        await OnMapClick.InvokeAsync(new MapContainer.MapClickDetails
+        await OnMapClick.InvokeAsync(new MapContainer.MapCoordinates
         {
             Latitude = lat,
             Longitude = lng

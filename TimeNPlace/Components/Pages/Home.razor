@@ -1,21 +1,24 @@
 ﻿@page "/"
 @using System.Globalization
 @using System.Text.Json
+@using TimeNPlace.Exceptions
 @using TimeNPlace.Models.Geosearch.DTOs
 @using TimeNPlace.Services
 @inject GeosearchService Geosearch
+@inject GeocodingService Geocoding
 
 <PageTitle>time'n'place – a new way to discover the world</PageTitle>
 
 <div class="timenplace-page">
-    <TimeNPlaceHeader />
+    <Header />
 
     <main class="timenplace-map-shell">
         @if (_isSidebarOpen)
         {
             <aside class="timenplace-photo-sidebar" aria-label="Nearby photos panel">
                 <div class="timenplace-photo-sidebar-header">
-                    <SearchBar IsExpanded="true" />
+                    <SearchBar IsExpanded="true"
+                               OnSearch="HandleSearchAsync" />
                     <button type="button"
                             class="timenplace-close-button"
                             aria-label="Close photos panel"
@@ -94,14 +97,17 @@
         }
         else
         {
-            <SearchBar IsExpanded="false" />
+            <SearchBar IsExpanded="false"
+                       OnSearch="HandleSearchAsync" />
         }
         
-        <MapContainer OnMapClick="HandleMapClick" />
+        <MapContainer @ref="_mapContainer"
+                      OnMapClick="HandleMapClick" />
     </main>
 </div>
 
 @code {
+    private MapContainer _mapContainer;
     private bool _isSidebarOpen;
     private bool _isLoading;
     private bool _isLightboxOpen;
@@ -117,7 +123,7 @@
         _photos.Clear();
     }
 
-    private async Task HandleMapClick(MapContainer.MapClickDetails details)
+    private async Task HandleMapClick(MapContainer.MapCoordinates details)
     {
         _isSidebarOpen = true;
         _isLoading = true;
@@ -131,6 +137,10 @@
         {
             _photos = await Geosearch.GetGeosearchResultsAsync(details.Latitude, details.Longitude);
         }
+        catch (WikimediaApiException)
+        {
+            _errorMessageText = "The server is too busy, please wait a few seconds and then try again.";
+        }
         catch (HttpRequestException)
         {
             _errorMessageText = "The photo search could not be completed.";
@@ -142,6 +152,27 @@
         finally
         {
             _isLoading = false;
+        }
+    }
+
+    private async Task HandleSearchAsync(string query)
+    {
+        try
+        {
+            var currentCenter = await _mapContainer.GetCurrentCenterAsync();
+            var locations = await Geocoding.GetForwardGeocodingResultsAsync(query, currentCenter);
+            var location = locations.FirstOrDefault();
+            
+            await HandleMapClick(new MapContainer.MapCoordinates
+            {
+                Latitude = location.Latitude,
+                Longitude = location.Longitude,
+            });
+        }
+        catch (Exception e)
+        {
+            Console.WriteLine(e);
+            throw;
         }
     }
 

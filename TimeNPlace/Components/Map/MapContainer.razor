@@ -9,6 +9,7 @@
         <MapPlugins>
             <ZoomControlPlugin
                 Map="@context.map"
+                L="@context.LeafletCore"
                 Position="topright"
                 Enabled="true">
             </ZoomControlPlugin>
@@ -17,13 +18,19 @@
                 L="@context.LeafletCore"
                 OnMapClick="HandleMapClick">
             </MapClickPlugin>
+            <CurrentCenterPlugin
+                Map="@context.map"
+                L="@context.LeafletCore"
+                @ref="_currentCenterPlugin">
+            </CurrentCenterPlugin>
         </MapPlugins>
     </Map>
 </section>
 
 @code {
-    [Parameter] public EventCallback<MapClickDetails> OnMapClick { get; set; }
-    private Map? map;
+    [Parameter] public EventCallback<MapCoordinates> OnMapClick { get; set; }
+    private CurrentCenterPlugin _currentCenterPlugin;
+    private Map? _map;
     
     private LoadParameters _loadParameters = new()
     {
@@ -36,24 +43,30 @@
         zoomLevel = 15
     };
 
-    private async Task HandleMapClick(MapClickDetails details)
+    private async Task HandleMapClick(MapCoordinates details)
     {
         await OnMapClick.InvokeAsync(details);
     }
 
-    public class MapClickDetails
+    public class MapCoordinates
     {
         public double Latitude { get; set; }
         public double Longitude { get; set; }
     }
 
+    public async Task<MapCoordinates> GetCurrentCenterAsync()
+    {
+        // TODO: handle if plugin null
+        
+        return await _currentCenterPlugin.GetCurrentCenterAsync();
+    }
+    
     private async Task OnAfterMapLoaded(MapEventArgs args)
     {
-        map = args.sender as Map;
-        
-        // LeafletForBlazor attribution
-        await map.Attribution.Add(
-            "<a href=\"https://github.com/ichim/LeafletForBlazor-NuGet\">LeafletForBlazor</a>"
-        );
+        _map = args.sender as Map;
+
+        await _map.Attribution.Add(
+            "<a href=\"https://github.com/ichim/LeafletForBlazor-NuGet\">LeafletForBlazor</a>, " +
+            "powered by <a href=\"https://www.geoapify.com/\">Geoapify</a>");
     }
 }

@@ -18,8 +18,8 @@ public class GeosearchController : Controller
     public async Task<ActionResult<List<GeosearchDto>>> GetGeosearchResultsAsync(double lat, double lng)
     {
         // TODO: do i need to wrap degrees?
-        var result = await _service.GetGeosearchResultsAsync(lat, lng);
+        var results = await _service.GetGeosearchResultsAsync(lat, lng);
         // TODO: error handling here or in the service?
-        return Ok(result);
+        return Ok(results);
     }
 }
