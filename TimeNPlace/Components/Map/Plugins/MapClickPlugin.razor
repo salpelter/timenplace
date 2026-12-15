@@ -7,7 +7,9 @@
     [Parameter] public IJSObjectReference? L { get; set; }
     [Parameter] public EventCallback<MapContainer.MapCoordinates> OnMapClick { get; set; }
 
-    private DotNetObjectReference<MapClickPlugin>? dotNetReference;
+    private DotNetObjectReference<MapClickPlugin>? _dotNetRef;
+    private IJSObjectReference? _module;
+    private IJSObjectReference? _mapClickHandler;
 
     // component lifecycle method called after component has rendered HTML
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -17,39 +19,18 @@
         if (!firstRender || Map is null || L is null)
             return;
 
-        // TODO: don't forget to remove extra logging
-        // TODO: make js function name a variable and rename
-        await Js.InvokeVoidAsync(
-            "eval", """
-                    window.enableBlazorMapClick = function (map, L, dotNet) {
-                        console.log("Map click plugin initialized", map, L);
-
-                        let marker = null;
-
-                        map.on('click', function (e) {
-                            console.log("Map clicked", e.latlng);
-
-                            const { lat, lng } = e.latlng.wrap();
-
-                            if (marker) {
-                                marker.setLatLng([lat, lng]);
-                            } else {
-                                marker = L.marker([lat, lng]).addTo(map);
-                            }
-
-                            dotNet.invokeMethodAsync('HandleMapClick', lat, lng);
-                        });
-                    };
-                    """);
+        _module = await Js.InvokeAsync<IJSObjectReference>(
+            "import",
+            "./Components/Map/Plugins/MapClickPlugin.razor.js");
 
         // a proxy representing this particular plugin instance
-        dotNetReference = DotNetObjectReference.Create(this);
+        _dotNetRef = DotNetObjectReference.Create(this);
 
-        await Js.InvokeVoidAsync(
-            "enableBlazorMapClick",
+        _mapClickHandler = await _module.InvokeAsync<IJSObjectReference>(
+            "reportMapClick",
             Map,
             L,
-            dotNetReference);
+            _dotNetRef);
     }
 
     [JSInvokable]
@@ -62,10 +43,23 @@
         });
     }
 
-    public ValueTask DisposeAsync()
+    public async ValueTask DisposeAsync()
     {
-        dotNetReference?.Dispose();
-        // TODO: should the js handler also be disposed?
-        return ValueTask.CompletedTask;
+        try
+        {
+            if (_mapClickHandler is not null)
+            {
+                await _mapClickHandler.InvokeVoidAsync("dispose");
+                await _mapClickHandler.DisposeAsync();
+            }
+
+            if (_module is not null)
+                await _module.DisposeAsync();
+        }
+        catch (JSDisconnectedException) { }
+        finally
+        {
+            _dotNetRef?.Dispose();
+        }
     }
 }
